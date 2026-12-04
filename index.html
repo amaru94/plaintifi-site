@@ -326,6 +326,11 @@ input:focus,textarea:focus,select:focus{outline:0}
 .fld:focus-within label{color:var(--note)}
 form .btn{margin-top:26px;justify-content:space-between;height:54px}
 .fnote{font:400 12px var(--mono);color:var(--ink-3);margin-top:10px}
+.fstatus{font-size:14.5px;margin-top:14px}.fstatus:empty{display:none}
+.fstatus.ok{padding:12px 14px;background:#e9f6c6;border-left:3px solid #6b8a00;color:var(--ink)}
+.fstatus.err{padding:12px 14px;background:#fde9e3;border-left:3px solid var(--note);color:var(--ink)}
+.fstatus a{text-decoration:underline}
+form .btn:disabled{opacity:.6;cursor:progress}
 .fnote a,.chk a{text-decoration:underline;text-underline-offset:2px}
 .chk{display:flex;gap:12px;align-items:flex-start;margin-top:22px;font-size:13px;line-height:1.55;color:var(--ink-2);cursor:pointer}
 .chk input{width:20px;height:20px;min-height:0;flex:none;margin-top:1px;accent-color:var(--ink)}
@@ -341,6 +346,7 @@ form .btn{margin-top:26px;justify-content:space-between;height:54px}
       <a class="btn btn-text" href="mailto:info@plaintifi.xyz">info@plaintifi.xyz →</a>
     </div>
     <form id="form">
+      <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
       <div class="fld"><label for="f1">First name</label><input id="f1" name="first" autocomplete="given-name"></div>
       <div class="fld"><label for="f2">Last name</label><input id="f2" name="last" autocomplete="family-name"></div>
       <div class="fld"><label for="f3">Work email*</label><input id="f3" name="email" type="email" required autocomplete="email"></div>
@@ -349,7 +355,8 @@ form .btn{margin-top:26px;justify-content:space-between;height:54px}
       <div class="fld full"><label for="f6">Notes</label><textarea id="f6" name="notes" placeholder="Case type, volume of records, timeline"></textarea></div>
       <label class="chk full"><input type="checkbox" name="sms" value="yes"><span>I agree to receive text messages from Plaintifi about my inquiry, including follow-ups and appointment reminders. Message frequency varies. Message &amp; data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of any purchase. See our <a href="sms-terms.html">SMS Messaging Terms</a> and <a href="privacy.html">Privacy Policy</a>.</span></label>
       <button class="btn btn-ink full" type="submit">Submit request <span>→</span></button>
-      <p class="fnote full">Opens your email app with the message ready to send to info@plaintifi.xyz. Please don’t include medical records or case files. By submitting, you agree to our <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.</p>
+      <p class="fstatus full" id="fstatus" role="status" aria-live="polite"></p>
+      <p class="fnote full">Please don’t include medical records or case files. By submitting, you agree to our <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.</p>
     </form>
   </div>
 </section>
@@ -414,11 +421,40 @@ footer{background:var(--night);color:var(--night-fg2);padding:clamp(48px,6vw,80p
   }));
   lens(0);
 
-  document.getElementById('form').addEventListener('submit', e => {
+  const form = document.getElementById('form'), sendBtn = form.querySelector('button[type=submit]'), status = document.getElementById('fstatus');
+  const ENDPOINT = 'https://formsubmit.co/ajax/info@plaintifi.xyz';
+  form.addEventListener('submit', async e => {
     e.preventDefault();
-    const f = new FormData(e.target), name = [f.get('first'), f.get('last')].filter(Boolean).join(' ');
-    const body = `Name: ${name}\nEmail: ${f.get('email')}\nPhone: ${f.get('phone') || ''}\nInterested in: ${f.get('interest')}\nSMS consent: ${f.get('sms') ? 'Yes — agreed to SMS Messaging Terms on ' + new Date().toLocaleString() : 'No'}\n\n${f.get('notes') || ''}`;
-    location.href = 'mailto:info@plaintifi.xyz?subject=' + encodeURIComponent('Case review request' + (name ? ' — ' + name : '')) + '&body=' + encodeURIComponent(body);
+    if (form.elements._honey.value) return;
+    const f = new FormData(form), name = [f.get('first'), f.get('last')].filter(Boolean).join(' ');
+    const sms = f.get('sms') ? 'Yes — agreed to SMS Messaging Terms on ' + new Date().toString() : 'No';
+    const payload = {
+      _subject: 'Case review request' + (name ? ' — ' + name : ''),
+      _template: 'table',
+      _replyto: f.get('email'),
+      Name: name || '(not given)',
+      Email: f.get('email'),
+      Phone: f.get('phone') || '(not given)',
+      'Interested in': f.get('interest'),
+      Notes: f.get('notes') || '(none)',
+      'SMS consent': sms,
+      Page: location.href
+    };
+    sendBtn.disabled = true; sendBtn.firstChild.textContent = 'Sending… ';
+    status.className = 'fstatus'; status.textContent = '';
+    try {
+      const r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || String(d.success) === 'false') throw new Error(d.message || 'send failed');
+      form.reset();
+      status.className = 'fstatus ok';
+      status.textContent = 'Thank you — your request was sent. We’ll be in touch shortly.';
+    } catch (err) {
+      status.className = 'fstatus err';
+      status.innerHTML = 'We couldn’t send your request just now. Please email us at <a href="mailto:info@plaintifi.xyz">info@plaintifi.xyz</a>.';
+    } finally {
+      sendBtn.disabled = false; sendBtn.firstChild.textContent = 'Submit request ';
+    }
   });
 }
 </script>
