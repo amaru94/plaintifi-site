@@ -11,7 +11,7 @@ a{color:inherit}
 header{position:sticky;top:0;z-index:50;background:#f7f6f2ee;backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
 .mast{height:64px;align-items:center}
 .brand{grid-column:1/7;font-family:var(--serif);font-size:30px;letter-spacing:-.02em;line-height:1;text-decoration:none;display:flex;align-items:baseline}
-.brand i{font-style:italic}
+.brand i{font-style:italic;margin-left:-.03em}
 .brand b{display:inline-block;width:7px;height:7px;background:var(--hl);margin-left:3px;outline:1px solid var(--ink)}
 .back{grid-column:7/13;justify-self:end;font:500 13px var(--mono);text-decoration:none;border-bottom:1px solid var(--ink);padding-bottom:2px}
 .doc{padding:clamp(48px,7vw,96px) 0 clamp(64px,8vw,110px)}

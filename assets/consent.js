@@ -1,7 +1,7 @@
-/* Plaintifi cookie consent.
+/* Plaintera cookie consent.
    The site sets no optional cookies today. This stores the visitor's choice so that
    any optional tool added later (e.g. analytics) only loads after "analytics" is allowed:
-   window.plaintifiConsent.analytics === true */
+   window.plainteraConsent.analytics === true */
 (function () {
   var KEY = 'pf_consent';
   var VERSION = 1;
@@ -12,8 +12,8 @@
   function write(analytics) {
     var v = { v: VERSION, analytics: !!analytics, at: new Date().toISOString() };
     try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {}
-    window.plaintifiConsent = v;
-    document.dispatchEvent(new CustomEvent('plaintifi:consent', { detail: v }));
+    window.plainteraConsent = v;
+    document.dispatchEvent(new CustomEvent('plaintera:consent', { detail: v }));
     return v;
   }
 
@@ -68,7 +68,7 @@
     var st = document.getElementById('pf-cc-css'); if (st) st.remove();
   }
 
-  window.plaintifiConsent = read() || { analytics: false };
+  window.plainteraConsent = read() || { analytics: false };
   document.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('[data-cookie-settings]');
     if (t) { e.preventDefault(); open(true); }

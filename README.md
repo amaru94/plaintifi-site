@@ -1,6 +1,6 @@
-# Plaintifi website
+# Plaintera website
 
-Static site for www.plaintifi.xyz, hosted on GitHub Pages.
+Static site for www.plaintera.com, hosted on GitHub Pages.
 
 - `index.html` — the whole site (HTML + CSS + JS in one file)
 - `CNAME` — custom domain for GitHub Pages
