@@ -1,5 +1,5 @@
 :root{
-  --paper:#f7f6f2;--paper-2:#efede6;--ink:#111311;--ink-2:#3b403d;--ink-3:#6c726e;--rule:#d9d6cc;
+  --paper:#f7f6f2;--paper-2:#efede6;--ink:#111311;--ink-2:#3b403d;--ink-3:#626864;--rule:#d9d6cc;
   --night:#101211;--night-rule:#2a2e2b;--night-fg:#ecefe9;--night-fg2:#a2aaa5;--hl:#d4f84a;--note:#b4482d;
   --serif:'Instrument Serif',Georgia,'Times New Roman',serif;--sans:'Geist',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
